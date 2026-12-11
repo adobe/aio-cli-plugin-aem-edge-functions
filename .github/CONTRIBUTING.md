@@ -59,51 +59,13 @@ fixes after `1.1.0` still propose `1.1.1`; a feature changes that proposal to
 new changelog section. Historical changelog entries and dependency resolutions
 are preserved.
 
-### One-time repository configuration
+### Merging the release PR
 
-1. Enable **Settings > Actions > General > Workflow permissions > Allow GitHub
-   Actions to create and approve pull requests**. Organization policy must allow
-   this setting. The deterministic proposal job uses `GITHUB_TOKEN` with
-   **Contents: write**, **Pull requests: write**, and **Issues: write** (for the
-   release label). The AI job retains read-only permissions. No GitHub App,
-   `RELEASE_APP_ID`, or `RELEASE_APP_PRIVATE_KEY` is required.
-   PR workflows triggered by this token may require a maintainer to select
-   **Approve workflows to run** on the release PR; other resulting events
-   generally do not trigger workflows. Run **Release readiness** manually after
-   each release PR creation or refresh, since it uses `pull_request_target`.
-2. Set Actions secret `COPILOT_GITHUB_TOKEN` to a fine-grained PAT owned by a
-   user account, with **Account permissions > Copilot Requests: Read** and an
-   active Copilot subscription. The workflow currently uses this standard
-   Agentic Workflows authentication path; requests use that user's allowance.
-   The old `RELEASE_COPILOT_TOKEN` and `RELEASE_COPILOT_MODEL` settings are no
-   longer used. Review Adobe's approval and data-handling requirements first.
-   If Adobe enables centralized Copilot billing for Actions, change
-   `permissions.copilot-requests` from `none` to `write` in the workflow source
-   and recompile. That mode uses the short-lived Actions token instead of the
-   PAT and bills the organization; PR writes still use the deterministic job's
-   separate `GITHUB_TOKEN`.
-3. Configure npm trusted publishing for this repository and the existing workflow
-   filename **`on-push-publish-to-npm.yml`**. Publishing uses GitHub-hosted runners,
-   Node 24, OIDC, and provenance; no long-lived npm token is required.
-4. Require the **`release-readiness`** check and ordinary CI checks before merging
-   to `main`. Require branches to be up to date and dismiss stale approvals.
-   Once the first release PR exists, run **Release readiness** manually to
-   register its check if necessary.
-   The readiness workflow also issues a passing check for ordinary PRs, including
-   forks. It uses `pull_request_target` solely to read Git objects with scripts
-   checked out from trusted `main`; it never checks out or executes PR code.
-5. Protect version tags from modification/deletion. Do not use auto-merge or a
-   merge queue for the rolling release PR; review its final, current-main
-   snapshot. Use a normal merge, squash merge, or single-commit rebase merge.
-   Do not use GitHub's **Update branch** button: refresh through the preparation
-   workflow instead, which keeps the release branch to one generated commit.
-
-The initial baseline is npm `1.1.0` at commit
-`3dd5055ce598bfbec8622abf0f4ebb55dadf9871`, verified against npm's `gitHead`.
-No historical tag or GitHub Release is created automatically. After the first
-automated release, the highest stable `vX.Y.Z` GitHub Release and its verified
-tag become the baseline. A release is only complete after npm publication and
-GitHub Release finalization.
+Do not use auto-merge or a merge queue for the rolling release PR; review its
+final, current-main snapshot. Use a normal merge, squash merge, or single-commit
+rebase merge. Do not use GitHub's **Update branch** button: refresh through the
+preparation workflow instead, which keeps the release branch to one generated
+commit.
 
 ### Maintainer overrides
 
